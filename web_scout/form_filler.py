@@ -206,7 +206,12 @@ class FormFiller:
             name = str(inp.get("name", "")).strip()
             if not name:
                 continue
-            value = str(inp.get("value", ""))
+            # For checkboxes: only use the value attribute when checked;
+            # an unchecked checkbox submits nothing, so default to "".
+            if inp_type == "checkbox":
+                value = str(inp.get("value", "on")) if inp.has_attr("checked") else ""
+            else:
+                value = str(inp.get("value", ""))
             required = inp.has_attr("required")
             fields.append(
                 FormField(
@@ -314,7 +319,6 @@ class FormFiller:
                 "on",
                 "true",
                 "1",
-                form_field.value,
             ):
                 continue
             payload[form_field.name] = form_field.value

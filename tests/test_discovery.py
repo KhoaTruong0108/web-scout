@@ -93,8 +93,8 @@ class TestDiscoveryFilterAndGroup:
         groups = self.disc.group_by_category(self.urls)
         assert "job_posting" in groups
         assert "home_listing" in groups
-        assert "uncategorised" in groups
-        assert "https://example.com/about" in groups["uncategorised"]
+        assert "uncategorized" in groups
+        assert "https://example.com/about" in groups["uncategorized"]
 
     def test_classify_urls(self):
         result = self.disc.classify_urls(self.urls)

@@ -37,16 +37,19 @@ SEARCH_HTML = """
 </html>
 """
 
-MULTIPART_HTML = """
+CHECKBOX_HTML = """
 <!DOCTYPE html>
 <html>
 <body>
-  <form action="/upload" method="post" enctype="multipart/form-data">
-    <input type="text" name="title" value="">
+  <form action="/prefs" method="post">
+    <input type="checkbox" name="newsletter" value="on">
+    <input type="checkbox" name="terms" value="on" checked>
+    <input type="submit" value="Save">
   </form>
 </body>
 </html>
 """
+
 
 BASE_URL = "https://example.com"
 
@@ -132,6 +135,27 @@ class TestFillAndPayload:
     def test_unfilled_field_keeps_default(self):
         payload = self.filler.build_payload(self.form)
         assert payload["username"] == ""
+
+
+class TestCheckboxPayload:
+    def test_unchecked_checkbox_omitted_from_payload(self):
+        filler = FormFiller()
+        filler.load_html(CHECKBOX_HTML, BASE_URL)
+        form = filler.get_forms()[0]
+        # "newsletter" has value="" (not a truthy checkbox value), "terms" has value="on"
+        payload = filler.build_payload(form)
+        # "newsletter" value is "" → not "on"/"true"/"1" → should be omitted
+        assert "newsletter" not in payload
+        # "terms" value is "on" → should be included
+        assert payload.get("terms") == "on"
+
+    def test_checked_checkbox_in_payload(self):
+        filler = FormFiller()
+        filler.load_html(CHECKBOX_HTML, BASE_URL)
+        form = filler.get_forms()[0]
+        filler.fill(form, {"newsletter": "on"})
+        payload = filler.build_payload(form)
+        assert payload.get("newsletter") == "on"
 
 
 class TestFormFillerErrors:

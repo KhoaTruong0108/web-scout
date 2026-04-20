@@ -289,7 +289,7 @@ class Discovery:
         """Group URLs by their detected categories.
 
         A URL that matches multiple categories appears in each group.
-        URLs that match no category are placed under the key ``"uncategorised"``.
+        URLs that match no category are placed under the key ``"uncategorized"``.
 
         Parameters
         ----------
@@ -305,7 +305,7 @@ class Discovery:
         for url in urls:
             cats = self.classify(url)
             if not cats:
-                groups.setdefault("uncategorised", []).append(url)
+                groups.setdefault("uncategorized", []).append(url)
             for cat in cats:
                 groups.setdefault(cat, []).append(url)
         return groups
